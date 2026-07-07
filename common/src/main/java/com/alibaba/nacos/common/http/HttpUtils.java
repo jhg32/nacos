@@ -20,6 +20,7 @@ import com.alibaba.nacos.common.constant.HttpHeaderConsts;
 import com.alibaba.nacos.common.http.param.Header;
 import com.alibaba.nacos.common.http.param.MediaType;
 import com.alibaba.nacos.common.http.param.Query;
+import com.alibaba.nacos.common.utils.ContextPathUtil;
 import com.alibaba.nacos.common.utils.JacksonUtils;
 import com.alibaba.nacos.common.utils.StringUtils;
 import com.alibaba.nacos.common.utils.UuidUtils;
@@ -49,8 +50,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static com.alibaba.nacos.common.constant.RequestUrlConstants.HTTPS_PREFIX;
 import static com.alibaba.nacos.common.constant.RequestUrlConstants.HTTP_PREFIX;
@@ -61,8 +60,6 @@ import static com.alibaba.nacos.common.constant.RequestUrlConstants.HTTP_PREFIX;
  * @author <a href="mailto:liaochuntao@live.com">liaochuntao</a>
  */
 public final class HttpUtils {
-    
-    private static final Pattern CONTEXT_PATH_MATCH = Pattern.compile("(\\/)\\1+");
     
     /**
      * Init http header.
@@ -150,10 +147,7 @@ public final class HttpUtils {
             if (StringUtils.isBlank(subPath)) {
                 continue;
             }
-            Matcher matcher = CONTEXT_PATH_MATCH.matcher(subPath);
-            if (matcher.find()) {
-                throw new IllegalArgumentException("Illegal url path expression : " + subPath);
-            }
+            ContextPathUtil.checkContextPath(subPath);
             if (pre == null || !pre.endsWith("/")) {
                 if (subPath.startsWith("/")) {
                     sb.append(subPath);
