@@ -17,6 +17,7 @@
 package com.alibaba.nacos.client.config.utils;
 
 import com.alibaba.nacos.api.exception.NacosException;
+import com.alibaba.nacos.common.utils.CharacterValidator;
 import com.alibaba.nacos.common.utils.InternetAddressUtil;
 import com.alibaba.nacos.common.utils.StringUtils;
 
@@ -28,8 +29,6 @@ import java.util.List;
  * @author Nacos
  */
 public class ParamUtils {
-    
-    private static final char[] VALID_CHARS = new char[] {'_', '-', '.', ':'};
     
     private static final String CONTENT_INVALID_MSG = "content invalid";
     
@@ -50,26 +49,7 @@ public class ParamUtils {
      * @return true if valid
      */
     public static boolean isValid(String param) {
-        if (param == null) {
-            return false;
-        }
-        int length = param.length();
-        for (int i = 0; i < length; i++) {
-            char ch = param.charAt(i);
-            if (!Character.isLetterOrDigit(ch) && !isValidChar(ch)) {
-                return false;
-            }
-        }
-        return true;
-    }
-    
-    private static boolean isValidChar(char ch) {
-        for (char c : VALID_CHARS) {
-            if (c == ch) {
-                return true;
-            }
-        }
-        return false;
+        return CharacterValidator.isValid(param);
     }
     
     /**

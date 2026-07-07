@@ -18,15 +18,14 @@ package com.alibaba.nacos.console.controller.v2;
 
 import com.alibaba.nacos.api.annotation.NacosApi;
 import com.alibaba.nacos.api.exception.NacosException;
-import com.alibaba.nacos.api.exception.api.NacosApiException;
 import com.alibaba.nacos.api.model.response.Namespace;
-import com.alibaba.nacos.api.model.v2.ErrorCode;
 import com.alibaba.nacos.api.model.v2.Result;
 import com.alibaba.nacos.auth.annotation.Secured;
 import com.alibaba.nacos.common.utils.StringUtils;
 import com.alibaba.nacos.console.handler.impl.inner.EnabledInnerHandler;
 import com.alibaba.nacos.console.paramcheck.ConsoleDefaultHttpParamExtractor;
 import com.alibaba.nacos.core.controller.compatibility.Compatibility;
+import com.alibaba.nacos.core.namespace.NamespaceValidator;
 import com.alibaba.nacos.core.namespace.model.form.NamespaceForm;
 import com.alibaba.nacos.core.namespace.repository.NamespacePersistService;
 import com.alibaba.nacos.core.paramcheck.ExtractorManager;
@@ -35,7 +34,6 @@ import com.alibaba.nacos.plugin.auth.constant.ActionTypes;
 import com.alibaba.nacos.plugin.auth.constant.ApiType;
 import com.alibaba.nacos.plugin.auth.constant.SignType;
 import com.alibaba.nacos.plugin.auth.impl.constant.AuthConstants;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,7 +44,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /**
  * NamespaceControllerV2.
@@ -71,11 +68,6 @@ public class NamespaceControllerV2 {
         this.namespacePersistService = namespacePersistService;
     }
     
-    private final Pattern namespaceIdCheckPattern = Pattern.compile("^[\\w-]+");
-    
-    private final Pattern namespaceNameCheckPattern = Pattern.compile("^[^@#$%^&*]+$");
-    
-    private static final int NAMESPACE_ID_MAX_LENGTH = 128;
     
     /**
      * Get namespace list.
@@ -124,25 +116,14 @@ public class NamespaceControllerV2 {
             namespaceId = UUID.randomUUID().toString();
         } else {
             namespaceId = namespaceId.trim();
-            if (!namespaceIdCheckPattern.matcher(namespaceId).matches()) {
-                throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                        "namespaceId [" + namespaceId + "] mismatch the pattern");
-            }
-            if (namespaceId.length() > NAMESPACE_ID_MAX_LENGTH) {
-                throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                        "too long namespaceId, over " + NAMESPACE_ID_MAX_LENGTH);
-            }
+            NamespaceValidator.validateNamespaceId(namespaceId);
             // check unique
             if (namespacePersistService.tenantInfoCountByTenantId(namespaceId) > 0) {
-                throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
+                throw new NacosException(NacosException.INVALID_PARAM,
                         "the namespaceId is existed, namespaceId: " + namespaceForm.getNamespaceId());
             }
         }
-        // contains illegal chars
-        if (!namespaceNameCheckPattern.matcher(namespaceName).matches()) {
-            throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                    "namespaceName [" + namespaceName + "] contains illegal char");
-        }
+        NamespaceValidator.validateNamespaceName(namespaceName);
         return Result.success(namespaceOperationService.createNamespace(namespaceId, namespaceName, namespaceDesc));
     }
     
@@ -158,11 +139,7 @@ public class NamespaceControllerV2 {
     @Compatibility(apiType = ApiType.CONSOLE_API, alternatives = "PUT ${contextPath:nacos}/v3/console/core/namespace")
     public Result<Boolean> editNamespace(NamespaceForm namespaceForm) throws NacosException {
         namespaceForm.validate();
-        // contains illegal chars
-        if (!namespaceNameCheckPattern.matcher(namespaceForm.getNamespaceName()).matches()) {
-            throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                    "namespaceName [" + namespaceForm.getNamespaceName() + "] contains illegal char");
-        }
+        NamespaceValidator.validateNamespaceName(namespaceForm.getNamespaceName());
         return Result.success(namespaceOperationService.editNamespace(namespaceForm.getNamespaceId(),
                 namespaceForm.getNamespaceName(), namespaceForm.getNamespaceDesc()));
     }

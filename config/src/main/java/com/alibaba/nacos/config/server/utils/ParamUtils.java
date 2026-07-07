@@ -19,6 +19,7 @@ package com.alibaba.nacos.config.server.utils;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.api.exception.api.NacosApiException;
 import com.alibaba.nacos.api.model.v2.ErrorCode;
+import com.alibaba.nacos.common.utils.CharacterValidator;
 import com.alibaba.nacos.common.utils.StringUtils;
 import org.springframework.http.HttpStatus;
 
@@ -30,8 +31,6 @@ import java.util.Map;
  * @author Nacos
  */
 public class ParamUtils {
-    
-    private static char[] validChars = new char[] {'_', '-', '.', ':'};
     
     private static final int TAG_MAX_LEN = 16;
     
@@ -56,26 +55,7 @@ public class ParamUtils {
      * cannot be empty.
      */
     public static boolean isValid(String param) {
-        if (param == null) {
-            return false;
-        }
-        int length = param.length();
-        for (int i = 0; i < length; i++) {
-            char ch = param.charAt(i);
-            if (!Character.isLetterOrDigit(ch) && !isValidChar(ch)) {
-                return false;
-            }
-        }
-        return true;
-    }
-    
-    private static boolean isValidChar(char ch) {
-        for (char c : validChars) {
-            if (c == ch) {
-                return true;
-            }
-        }
-        return false;
+        return CharacterValidator.isValid(param);
     }
     
     /**

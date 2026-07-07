@@ -19,9 +19,7 @@ package com.alibaba.nacos.client.utils;
 import com.alibaba.nacos.api.PropertyKeyConst;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.client.env.NacosClientProperties;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import com.alibaba.nacos.common.utils.ContextPathUtil;
 
 /**
  * All parameter validation tools.
@@ -29,8 +27,6 @@ import java.util.regex.Pattern;
  * @author <a href="mailto:liaochuntao@live.com">liaochuntao</a>
  */
 public final class ValidatorUtils {
-    
-    private static final Pattern CONTEXT_PATH_MATCH = Pattern.compile("(\\/)\\1+");
     
     public static void checkInitParam(NacosClientProperties properties) throws NacosException {
         checkContextPath(properties.getProperty(PropertyKeyConst.CONTEXT_PATH));
@@ -42,13 +38,7 @@ public final class ValidatorUtils {
      * @param contextPath context path
      */
     public static void checkContextPath(String contextPath) {
-        if (contextPath == null) {
-            return;
-        }
-        Matcher matcher = CONTEXT_PATH_MATCH.matcher(contextPath);
-        if (matcher.find()) {
-            throw new IllegalArgumentException("Illegal url path expression");
-        }
+        ContextPathUtil.checkContextPath(contextPath);
     }
     
 }

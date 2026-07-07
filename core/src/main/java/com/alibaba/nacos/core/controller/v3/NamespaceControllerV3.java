@@ -18,12 +18,11 @@ package com.alibaba.nacos.core.controller.v3;
 
 import com.alibaba.nacos.api.annotation.NacosApi;
 import com.alibaba.nacos.api.exception.NacosException;
-import com.alibaba.nacos.api.exception.api.NacosApiException;
 import com.alibaba.nacos.api.model.response.Namespace;
-import com.alibaba.nacos.api.model.v2.ErrorCode;
 import com.alibaba.nacos.api.model.v2.Result;
 import com.alibaba.nacos.auth.annotation.Secured;
 import com.alibaba.nacos.common.utils.StringUtils;
+import com.alibaba.nacos.core.namespace.NamespaceValidator;
 import com.alibaba.nacos.core.namespace.model.form.NamespaceForm;
 import com.alibaba.nacos.core.namespace.repository.NamespacePersistService;
 import com.alibaba.nacos.core.service.NamespaceOperationService;
@@ -31,7 +30,6 @@ import com.alibaba.nacos.core.utils.Commons;
 import com.alibaba.nacos.plugin.auth.constant.ActionTypes;
 import com.alibaba.nacos.plugin.auth.constant.ApiType;
 import com.alibaba.nacos.plugin.auth.constant.SignType;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,7 +40,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 import static com.alibaba.nacos.core.utils.Commons.NACOS_ADMIN_CORE_CONTEXT_V3;
 
@@ -66,11 +63,6 @@ public class NamespaceControllerV3 {
         this.namespacePersistService = namespacePersistService;
     }
     
-    private final Pattern namespaceIdCheckPattern = Pattern.compile("^[\\w-]+");
-    
-    private final Pattern namespaceNameCheckPattern = Pattern.compile("^[^@#$%^&*]+$");
-    
-    private static final int NAMESPACE_ID_MAX_LENGTH = 128;
     
     /**
      * Get namespace list.
@@ -116,22 +108,10 @@ public class NamespaceControllerV3 {
         if (StringUtils.isBlank(namespaceId)) {
             namespaceId = UUID.randomUUID().toString();
         } else {
-            // TODO check should be parameter check filter.
             namespaceId = namespaceId.trim();
-            if (!namespaceIdCheckPattern.matcher(namespaceId).matches()) {
-                throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                        "namespaceId [" + namespaceId + "] mismatch the pattern");
-            }
-            if (namespaceId.length() > NAMESPACE_ID_MAX_LENGTH) {
-                throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                        "too long namespaceId, over " + NAMESPACE_ID_MAX_LENGTH);
-            }
+            NamespaceValidator.validateNamespaceId(namespaceId);
         }
-        // contains illegal chars
-        if (!namespaceNameCheckPattern.matcher(namespaceName).matches()) {
-            throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                    "namespaceName [" + namespaceName + "] contains illegal char");
-        }
+        NamespaceValidator.validateNamespaceName(namespaceName);
         return Result.success(namespaceOperationService.createNamespace(namespaceId, namespaceName, namespaceDesc));
     }
     
@@ -146,11 +126,7 @@ public class NamespaceControllerV3 {
             + "namespaces", action = ActionTypes.WRITE, signType = SignType.CONSOLE, apiType = ApiType.ADMIN_API)
     public Result<Boolean> updateNamespace(NamespaceForm namespaceForm) throws NacosException {
         namespaceForm.validate();
-        // contains illegal chars
-        if (!namespaceNameCheckPattern.matcher(namespaceForm.getNamespaceName()).matches()) {
-            throw new NacosApiException(HttpStatus.BAD_REQUEST.value(), ErrorCode.ILLEGAL_NAMESPACE,
-                    "namespaceName [" + namespaceForm.getNamespaceName() + "] contains illegal char");
-        }
+        NamespaceValidator.validateNamespaceName(namespaceForm.getNamespaceName());
         return Result.success(namespaceOperationService.editNamespace(namespaceForm.getNamespaceId(),
                 namespaceForm.getNamespaceName(), namespaceForm.getNamespaceDesc()));
     }

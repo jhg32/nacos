@@ -24,6 +24,7 @@ import com.alibaba.nacos.common.utils.StringUtils;
 import com.alibaba.nacos.console.handler.impl.inner.EnabledInnerHandler;
 import com.alibaba.nacos.console.paramcheck.ConsoleDefaultHttpParamExtractor;
 import com.alibaba.nacos.core.controller.compatibility.Compatibility;
+import com.alibaba.nacos.core.namespace.NamespaceValidator;
 import com.alibaba.nacos.api.model.response.Namespace;
 import com.alibaba.nacos.core.namespace.repository.NamespacePersistService;
 import com.alibaba.nacos.core.paramcheck.ExtractorManager;
@@ -42,7 +43,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /**
  * namespace service.
@@ -61,11 +61,6 @@ public class NamespaceController {
     @Autowired
     private NamespaceOperationService namespaceOperationService;
     
-    private final Pattern namespaceIdCheckPattern = Pattern.compile("^[\\w-]+");
-    
-    private final Pattern namespaceNameCheckPattern = Pattern.compile("^[^@#$%^&*]+$");
-    
-    private static final int NAMESPACE_ID_MAX_LENGTH = 128;
     
     /**
      * Get namespace list.
@@ -107,10 +102,10 @@ public class NamespaceController {
             namespaceId = UUID.randomUUID().toString();
         } else {
             namespaceId = namespaceId.trim();
-            if (!namespaceIdCheckPattern.matcher(namespaceId).matches()) {
+            if (!NamespaceValidator.NAMESPACE_ID_PATTERN.matcher(namespaceId).matches()) {
                 return false;
             }
-            if (namespaceId.length() > NAMESPACE_ID_MAX_LENGTH) {
+            if (namespaceId.length() > NamespaceValidator.NAMESPACE_ID_MAX_LENGTH) {
                 return false;
             }
             // check unique
@@ -119,7 +114,7 @@ public class NamespaceController {
             }
         }
         // contains illegal chars
-        if (!namespaceNameCheckPattern.matcher(namespaceName).matches()) {
+        if (!NamespaceValidator.NAMESPACE_NAME_PATTERN.matcher(namespaceName).matches()) {
             return false;
         }
         try {
@@ -159,7 +154,7 @@ public class NamespaceController {
             @RequestParam("namespaceShowName") String namespaceShowName,
             @RequestParam(value = "namespaceDesc", required = false) String namespaceDesc) {
         // contains illegal chars
-        if (!namespaceNameCheckPattern.matcher(namespaceShowName).matches()) {
+        if (!NamespaceValidator.NAMESPACE_NAME_PATTERN.matcher(namespaceShowName).matches()) {
             return false;
         }
         return namespaceOperationService.editNamespace(namespace, namespaceShowName, namespaceDesc);
