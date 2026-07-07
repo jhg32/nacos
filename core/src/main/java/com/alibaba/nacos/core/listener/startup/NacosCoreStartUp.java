@@ -31,6 +31,7 @@ import com.alibaba.nacos.sys.utils.ApplicationUtils;
 import com.alibaba.nacos.sys.utils.DiskUtils;
 import com.alibaba.nacos.sys.utils.InetUtils;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.env.OriginTrackedMapPropertySource;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
@@ -74,6 +75,8 @@ public class NacosCoreStartUp extends AbstractNacosStartUp {
     private static final String DATASOURCE_MODE_EXTERNAL = "external";
     
     private static final String DATASOURCE_MODE_EMBEDDED = "embedded";
+    
+    private static final Logger LOGGER = LoggerFactory.getLogger(NacosCoreStartUp.class);
     
     private static final Map<String, Object> SOURCES = new ConcurrentHashMap<>();
     
@@ -180,7 +183,8 @@ public class NacosCoreStartUp extends AbstractNacosStartUp {
                     Map<String, ?> tmp = EnvUtil.loadProperties(EnvUtil.getApplicationConfFileResource());
                     SOURCES.putAll(tmp);
                     NotifyCenter.publishEvent(ServerConfigChangeEvent.newEvent());
-                } catch (IOException ignore) {
+                } catch (IOException e) {
+                    LOGGER.error("Failed to reload application.properties on file change", e);
                 }
             }
             

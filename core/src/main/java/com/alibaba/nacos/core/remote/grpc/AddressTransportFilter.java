@@ -69,7 +69,7 @@ public class AddressTransportFilter extends ServerTransportFilter {
         try {
             connectionId = transportAttrs.get(ATTR_TRANS_KEY_CONN_ID);
         } catch (Exception e) {
-            // Ignore
+            Loggers.REMOTE_DIGEST.warn("Failed to get connection ID during transport termination", e);
         }
         if (StringUtils.isNotBlank(connectionId)) {
             Loggers.REMOTE_DIGEST

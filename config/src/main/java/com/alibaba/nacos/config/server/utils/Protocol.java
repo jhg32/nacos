@@ -16,6 +16,9 @@
 
 package com.alibaba.nacos.config.server.utils;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Used to handle protocol-related operations.
  *
@@ -23,6 +26,8 @@ package com.alibaba.nacos.config.server.utils;
  * @version 1.0 2011/05/03
  */
 public class Protocol {
+    
+    private static final Logger LOGGER = LoggerFactory.getLogger(Protocol.class);
     
     /**
      * fix the version number like 2.0.4(fix the version template like major.minor.bug-fix)
@@ -39,8 +44,8 @@ public class Protocol {
         for (int i = 0; i < vs.length; i++) {
             try {
                 sum = sum * 10 + Integer.parseInt(vs[i]);
-            } catch (Exception e) {
-                // ignore
+            } catch (NumberFormatException e) {
+                LOGGER.warn("Failed to parse version segment '{}' in version string '{}'", vs[i], version);
             }
         }
         return sum;

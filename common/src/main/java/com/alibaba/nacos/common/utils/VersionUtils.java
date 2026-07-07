@@ -16,6 +16,9 @@
 
 package com.alibaba.nacos.common.utils;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.InputStream;
 import java.util.Comparator;
 import java.util.Objects;
@@ -27,6 +30,8 @@ import java.util.Properties;
  * @author xingxuechao on:2019/2/27 12:32 PM
  */
 public class VersionUtils {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(VersionUtils.class);
 
     private VersionUtils() {
     }
@@ -52,7 +57,7 @@ public class VersionUtils {
                 clientVersion = "Nacos-Java-Client:v" + VersionUtils.version;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to load nacos version from {}", NACOS_VERSION_FILE, e);
         }
     }
     

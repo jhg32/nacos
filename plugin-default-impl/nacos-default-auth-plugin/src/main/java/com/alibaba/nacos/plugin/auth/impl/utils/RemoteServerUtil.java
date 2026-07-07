@@ -26,6 +26,9 @@ import com.alibaba.nacos.sys.file.FileChangeEvent;
 import com.alibaba.nacos.sys.file.FileWatcher;
 import com.alibaba.nacos.sys.file.WatchFileCenter;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
@@ -37,6 +40,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author xiweng.yy
  */
 public class RemoteServerUtil {
+    
+    private static final Logger LOGGER = LoggerFactory.getLogger(RemoteServerUtil.class);
     
     private static List<String> serverAddresses = new LinkedList<>();
     
@@ -68,7 +73,8 @@ public class RemoteServerUtil {
                     return true;
                 }
             });
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOGGER.warn("Failed to register file watcher for cluster conf", e);
         }
     }
     
@@ -78,7 +84,8 @@ public class RemoteServerUtil {
     public static void readRemoteServerAddress() {
         try {
             serverAddresses = EnvUtil.readClusterConf();
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            LOGGER.error("Failed to read remote server addresses from cluster.conf", e);
         }
     }
     

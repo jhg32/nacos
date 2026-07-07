@@ -120,7 +120,8 @@ public class MetricsControllerV3 {
         try {
             latch.await(3L, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
+            Loggers.CORE.warn("Interrupted while waiting for cluster metrics responses", e);
         }
         
         return Result.success(responseMap);

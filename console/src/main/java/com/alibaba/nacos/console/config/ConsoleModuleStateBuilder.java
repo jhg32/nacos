@@ -19,6 +19,8 @@ package com.alibaba.nacos.console.config;
 import com.alibaba.nacos.sys.env.EnvUtil;
 import com.alibaba.nacos.sys.module.AbstractConsoleModuleStateBuilder;
 import com.alibaba.nacos.sys.module.ModuleState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Console module state builder.
@@ -26,6 +28,8 @@ import com.alibaba.nacos.sys.module.ModuleState;
  * @author xiweng.yy
  */
 public class ConsoleModuleStateBuilder extends AbstractConsoleModuleStateBuilder {
+    
+    private static final Logger LOGGER = LoggerFactory.getLogger(ConsoleModuleStateBuilder.class);
     
     public static final String CONSOLE_MODULE = "console";
     
@@ -37,7 +41,8 @@ public class ConsoleModuleStateBuilder extends AbstractConsoleModuleStateBuilder
         try {
             boolean consoleUiEnabled = EnvUtil.getProperty("nacos.console.ui.enabled", Boolean.class, true);
             result.newState(CONSOLE_UI_ENABLED, consoleUiEnabled);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOGGER.warn("Failed to read console UI enabled property, defaulting to true", e);
         }
         return result;
     }

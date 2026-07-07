@@ -135,7 +135,9 @@ public class CapacityService {
             lastId = tenantCapacityList.get(tenantCapacityList.size() - 1).getId();
             try {
                 Thread.sleep(100);
-            } catch (InterruptedException ignored) {
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
             }
             for (NamespaceCapacity tenantCapacity : tenantCapacityList) {
                 String tenant = tenantCapacity.getNamespaceId();
@@ -172,7 +174,9 @@ public class CapacityService {
             }
             try {
                 Thread.sleep(100);
-            } catch (InterruptedException ignored) {
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
             }
             ++page;
         }
