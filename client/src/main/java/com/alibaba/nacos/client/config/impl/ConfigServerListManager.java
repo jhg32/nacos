@@ -106,7 +106,8 @@ public class ConfigServerListManager extends AbstractServerListManager {
         }
         try {
             return iterator.next();
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOGGER.warn("[{}] [genNextServer] Failed to get next server from iterator, refreshing", name, e);
         }
         refreshCurrentServerAddr();
         return currentServerAddr;

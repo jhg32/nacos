@@ -23,6 +23,8 @@ import com.alibaba.nacos.common.utils.ThreadUtils;
 import com.alibaba.nacos.plugin.environment.CustomEnvironmentPluginManager;
 import com.alibaba.nacos.sys.utils.DiskUtils;
 import com.alibaba.nacos.sys.utils.InetUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.MapPropertySource;
@@ -440,11 +442,16 @@ public class EnvUtil {
         return null;
     }
     
+    private static final Logger LOGGER = LoggerFactory.getLogger(EnvUtil.class);
+    
     private static Resource getRelativePathResource(String parentPath, String path) {
         try {
             InputStream inputStream = new FileInputStream(Paths.get(parentPath, path).toFile());
             return new InputStreamResource(inputStream);
-        } catch (Exception ignore) {
+        } catch (FileNotFoundException e) {
+            LOGGER.debug("Config file not found at {}, will try default resource", Paths.get(parentPath, path));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load config resource from {}", Paths.get(parentPath, path), e);
         }
         return null;
     }

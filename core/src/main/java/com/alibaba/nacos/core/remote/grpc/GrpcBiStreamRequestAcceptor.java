@@ -101,7 +101,7 @@ public class GrpcBiStreamRequestAcceptor extends BiRequestStreamGrpc.BiRequestSt
                         try {
                             serverCallStreamObserver.onCompleted();
                         } catch (Throwable throwable) {
-                            //ignore
+                            Loggers.REMOTE_DIGEST.warn("[{}]Failed to complete stream observer on error", connectionId, throwable);
                         }
                     }
                 }
@@ -121,7 +121,7 @@ public class GrpcBiStreamRequestAcceptor extends BiRequestStreamGrpc.BiRequestSt
                         try {
                             serverCallStreamObserver.onCompleted();
                         } catch (Throwable throwable) {
-                            //ignore
+                            Loggers.REMOTE_DIGEST.warn("[{}]Failed to complete stream observer on completed", connectionId, throwable);
                         }
                         
                     }
@@ -193,7 +193,7 @@ public class GrpcBiStreamRequestAcceptor extends BiRequestStreamGrpc.BiRequestSt
                                 NacosAbilityManagerHolder.getInstance().getCurrentNodeAbilities(AbilityMode.SERVER)));
                     }
                 } catch (Exception e) {
-                    // nothing to do
+                    Loggers.REMOTE_DIGEST.warn("[{}]Failed to send setup ack request", connectionId, e);
                 }
             }
         } else if (parseObj instanceof Response) {

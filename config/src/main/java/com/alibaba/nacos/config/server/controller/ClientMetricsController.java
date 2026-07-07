@@ -117,7 +117,8 @@ public class ClientMetricsController {
         try {
             latch.await(3L, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
+            Loggers.CORE.warn("Interrupted while waiting for cluster metrics responses", e);
         }
         
         return ResponseEntity.ok().body(responseMap);

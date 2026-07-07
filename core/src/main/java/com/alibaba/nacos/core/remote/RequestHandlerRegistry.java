@@ -22,6 +22,7 @@ import com.alibaba.nacos.core.control.TpsControl;
 import com.alibaba.nacos.core.control.TpsControlConfig;
 import com.alibaba.nacos.core.remote.grpc.InvokeSource;
 import com.alibaba.nacos.plugin.control.ControlManagerCenter;
+import com.alibaba.nacos.core.utils.Loggers;
 import com.google.common.collect.Sets;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
@@ -99,7 +100,7 @@ public class RequestHandlerRegistry implements ApplicationListener<ContextRefres
                     ControlManagerCenter.getInstance().getTpsControlManager().registerTpsPoint(pointName);
                 }
             } catch (Exception e) {
-                //ignore.
+                Loggers.REMOTE.warn("Failed to register TPS control for handler {}", clazz.getSimpleName(), e);
             }
             
             Class tClass = (Class) ((ParameterizedType) clazz.getGenericSuperclass()).getActualTypeArguments()[0];
@@ -114,7 +115,7 @@ public class RequestHandlerRegistry implements ApplicationListener<ContextRefres
                     }
                 }
             } catch (Exception e) {
-                //ignore.
+                Loggers.REMOTE.warn("Failed to register invoke source for handler {}", clazz.getSimpleName(), e);
             }
             
             registryHandlers.putIfAbsent(tClass.getSimpleName(), requestHandler);

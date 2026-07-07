@@ -109,7 +109,7 @@ public class NamingFuzzyWatchContextService extends SmartSubscriber {
                 }
             }
         } catch (Throwable throwable) {
-            throwable.printStackTrace();
+            Loggers.SRV_LOG.error("[fuzzy-watch] Error during fuzzy watch context cleanup", throwable);
         }
     }
     

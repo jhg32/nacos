@@ -259,7 +259,8 @@ public abstract class RpcClient implements Closeable {
                         notifyDisConnected(take.connection);
                     }
                 } catch (Throwable e) {
-                    // Do nothing
+                    LoggerUtils.printIfWarnEnabled(LOGGER, "[{}] Error processing connection event",
+                            rpcClientConfig.name(), e);
                 }
             }
         });
@@ -329,7 +330,8 @@ public abstract class RpcClient implements Closeable {
                     }
                     reconnect(reconnectContext.serverInfo, reconnectContext.onRequestFail);
                 } catch (Throwable throwable) {
-                    // Do nothing
+                    LoggerUtils.printIfWarnEnabled(LOGGER, "[{}] Error during reconnect attempt",
+                            rpcClientConfig.name(), throwable);
                 }
             }
         });
@@ -450,7 +452,8 @@ public abstract class RpcClient implements Closeable {
                 // not only check server is ok, also check connection is register.
                 return response != null && response.isSuccess();
             } catch (Exception e) {
-                // ignore
+                LoggerUtils.printIfDebugEnabled(LOGGER, "[{}] Health check attempt failed",
+                        rpcClientConfig.name(), e);
             }
         }
         return false;
