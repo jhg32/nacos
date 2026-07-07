@@ -39,6 +39,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.web.DefaultSecurityFilterChain;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 import java.time.ZoneId;
 import java.util.Iterator;
@@ -46,6 +50,7 @@ import java.util.Iterator;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -78,7 +83,37 @@ class ConsoleWebConfigTest {
     
     @Test
     void corsFilter() {
-        assertNotNull(consoleWebConfig.corsFilter());
+        CorsFilter filter = consoleWebConfig.corsFilter();
+        assertNotNull(filter);
+        CorsConfiguration config = resolveCorsConfig(filter);
+        assertNotNull(config);
+        // By default no cross-origin is allowed and wildcard origin patterns are never used with credentials.
+        assertEquals(Boolean.TRUE, config.getAllowCredentials());
+        assertNull(config.getAllowedOrigins());
+        assertNull(config.getAllowedOriginPatterns());
+    }
+
+    @Test
+    void corsFilterWithConfiguredOrigins() {
+        MockEnvironment environment = new MockEnvironment();
+        environment.setProperty(Constants.Auth.NACOS_CORE_AUTH_ADMIN_ENABLED, "false");
+        environment.setProperty(ConsoleWebConfig.CORS_ALLOWED_ORIGINS_PROPERTY,
+                "https://a.example.com, https://b.example.com");
+        EnvUtil.setEnvironment(environment);
+        CorsConfiguration config = resolveCorsConfig(consoleWebConfig.corsFilter());
+        assertNotNull(config);
+        assertEquals(2, config.getAllowedOrigins().size());
+        assertEquals("https://a.example.com", config.getAllowedOrigins().get(0));
+        assertEquals("https://b.example.com", config.getAllowedOrigins().get(1));
+        // Wildcard origin patterns must never be enabled together with credentials.
+        assertNull(config.getAllowedOriginPatterns());
+    }
+
+    private CorsConfiguration resolveCorsConfig(CorsFilter filter) {
+        UrlBasedCorsConfigurationSource source = (UrlBasedCorsConfigurationSource) ReflectionTestUtils.getField(filter,
+                "configSource");
+        assertNotNull(source);
+        return source.getCorsConfigurations().get("/**");
     }
     
     @Test

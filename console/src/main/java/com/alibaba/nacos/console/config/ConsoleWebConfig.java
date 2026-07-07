@@ -23,6 +23,7 @@ import com.alibaba.nacos.console.filter.XssFilter;
 import com.alibaba.nacos.core.code.ControllerMethodsCache;
 import com.alibaba.nacos.core.controller.compatibility.ApiCompatibilityFilter;
 import com.alibaba.nacos.core.paramcheck.ParamCheckerFilter;
+import com.alibaba.nacos.sys.env.EnvUtil;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -37,6 +38,9 @@ import org.springframework.web.filter.CorsFilter;
 
 import javax.annotation.PostConstruct;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Console config.
@@ -62,17 +66,44 @@ public class ConsoleWebConfig {
         methodsCache.initClassMethod("com.alibaba.nacos.console.controller");
     }
     
+    /**
+     * Property holding the comma-separated list of origins allowed to send credentialed
+     * cross-origin requests to the console. Empty (the default) means no cross-origin request
+     * is allowed, so only same-origin console access works.
+     */
+    static final String CORS_ALLOWED_ORIGINS_PROPERTY = "nacos.console.cors.allowed-origins";
+
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.addAllowedHeader("*");
+        config.addAllowedHeader(CorsConfiguration.ALL);
         config.setMaxAge(18000L);
-        config.addAllowedMethod("*");
-        config.addAllowedOriginPattern("*");
+        config.addAllowedMethod(CorsConfiguration.ALL);
+        // With credentials enabled, reflecting an arbitrary origin (allowedOriginPattern "*")
+        // lets any website perform authenticated requests on behalf of a logged-in user.
+        // Only allow origins explicitly configured by the operator; default to none.
+        for (String origin : resolveAllowedOrigins()) {
+            config.addAllowedOrigin(origin);
+        }
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return new CorsFilter(source);
+    }
+
+    private List<String> resolveAllowedOrigins() {
+        String origins = EnvUtil.getProperty(CORS_ALLOWED_ORIGINS_PROPERTY, "");
+        if (origins == null || origins.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<String> result = new ArrayList<>();
+        for (String origin : origins.split(",")) {
+            String trimmed = origin.trim();
+            if (!trimmed.isEmpty()) {
+                result.add(trimmed);
+            }
+        }
+        return result;
     }
     
     @Bean
